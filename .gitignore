@@ -13,6 +13,7 @@
 *.xdv
 *.pdf
 !figures/*.pdf
+!article.pdf
 
 /build/
 example/build/*

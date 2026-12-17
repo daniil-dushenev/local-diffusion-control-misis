@@ -24,4 +24,4 @@ dist:
 clean:
 	rm -rf build example/build dist
 	rm -f *.aux *.log *.out *.toc *.bbl *.blg *.bcf *.run.xml *.xdv *.synctex.gz *.fls *.fdb_latexmk
-	rm -f article.pdf example/example.pdf
+	rm -f example/example.pdf
