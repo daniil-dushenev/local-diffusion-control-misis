@@ -34,6 +34,21 @@ def geometric(scores):
     return 0 if 0 in scores else exp(mean(map(log, scores)))
 
 
+def by_outcome(rows, questions):
+    """Table 5: pool questions within each image, then prompts within each group."""
+    groups = defaultdict(list)
+    for row in rows:
+        if row["mode"] != "automatic" or row["group"] != "geneval2":
+            continue
+        scores = questions[row["mode"], row["id"]]
+        outcome = row["baseline"], row["final"]
+        groups[outcome].append(tuple(geometric(arm) for arm in zip(*scores)))
+    assert sum(map(len, groups.values())) == 100
+    for outcome, values in sorted(groups.items()):
+        before, after = (100 * mean(arm) for arm in zip(*values))
+        print(f"GenEval 2 {outcome}: n={len(values)}, GM={before:.2f}/{after:.2f}")
+
+
 def main():
     pairs = read_csv("pairs.csv")
     questions = defaultdict(list)
@@ -62,6 +77,7 @@ def main():
             gm = 100 * mean(map(geometric, scores))
             am = 100 * mean(map(mean, scores))
             print(f"{mode}/{arm}: {total} questions, GM={gm:.2f}, AM={am:.2f}")
+    by_outcome(pairs, questions)
 
 
 if __name__ == "__main__":
