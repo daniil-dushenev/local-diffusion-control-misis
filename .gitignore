@@ -25,3 +25,16 @@ dist/
 *~
 .idea/
 .vscode/
+
+# Local experiment environment and generated data
+.env
+.env.*
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+/method/build/
+outputs/
+*.safetensors
+*.pt
+*.ckpt
