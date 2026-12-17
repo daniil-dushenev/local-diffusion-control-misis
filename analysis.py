@@ -35,7 +35,7 @@ def geometric(scores):
 
 
 def by_outcome(rows, questions):
-    """Table 5: pool questions within each image, then prompts within each group."""
+    """Additional analysis: pool questions within each image, then prompts within each group."""
     groups = defaultdict(list)
     for row in rows:
         if row["mode"] != "automatic" or row["group"] != "geneval2":
