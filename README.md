@@ -6,6 +6,7 @@
 
 - [Исходный текст](article.tex) и [иллюстрации](figures).
 - [Готовая статья в PDF](article.pdf), 5 страниц. Для обновления после правок: `make article`, затем `cp build/article.pdf article.pdf`.
+- [GitHub Actions: Build](../../actions/workflows/build.yml) при каждом push и pull request проверяет код и данные, собирает статью и пример. Оба PDF доступны в разделе Artifacts соответствующего запуска.
 - Шаблон [sadekovlar/misis-article-latex](https://github.com/sadekovlar/misis-article-latex), исходный файл класса без изменений. Лицензия шаблона приведена в [LICENSE](LICENSE).
 
 Локальная сборка: `make article` (Tectonic, Times New Roman, Courier New).

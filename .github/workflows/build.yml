@@ -1,0 +1,108 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: method/pyproject.toml
+
+      - name: Check paired data and recompute tables 2-4
+        run: python analysis.py
+
+      - name: Install Direct-CFG with CPU-only PyTorch
+        run: |
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e "method[test]"
+
+      - name: Test Direct-CFG without models or API calls
+        working-directory: method
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: python -m pytest -q
+
+  latex:
+    # Times New Roman и Courier New уже есть в образе Windows.
+    # На ubuntu-latest их нет, и класс уходит в запасной TeX Gyre.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: wtfjoke/setup-tectonic@v4
+        with:
+          tectonic-version: "0.17.0"
+
+      - name: Require Times New Roman and Courier New
+        id: fonts
+        run: |
+          mkdir -p .ci-fontcheck
+          cat > .ci-fontcheck/fontcheck.tex << 'EOF'
+          \documentclass{article}
+          \usepackage{fontspec}
+          \usepackage{polyglossia}
+          \setdefaultlanguage{russian}
+          \IfFontExistsTF{Times New Roman}{}{%
+            \PackageError{fontcheck}{Times New Roman is not installed}{}%
+          }
+          \IfFontExistsTF{Courier New}{}{%
+            \PackageError{fontcheck}{Courier New is not installed}{}%
+          }
+          \setmainfont{Times New Roman}[
+            Ligatures=TeX,
+            BoldFont={Times New Roman Bold},
+            ItalicFont={Times New Roman Italic},
+            BoldItalicFont={Times New Roman Bold Italic},
+          ]
+          \newfontfamily\cyrillicfont{Times New Roman}[
+            Ligatures=TeX,
+            BoldFont={Times New Roman Bold},
+            ItalicFont={Times New Roman Italic},
+            BoldItalicFont={Times New Roman Bold Italic},
+          ]
+          \newfontfamily\cyrillicfonttt{Courier New}
+          \begin{document}
+          Проверка \textbf{жирный} \textit{курсив} \texttt{абв}
+          \end{document}
+          EOF
+          tectonic -o .ci-fontcheck .ci-fontcheck/fontcheck.tex
+
+      - name: Build article
+        run: |
+          mkdir -p build
+          tectonic -o build article.tex
+
+      - name: Build example
+        if: always() && steps.fonts.outcome == 'success'
+        working-directory: example
+        run: |
+          cp --remove-destination ../misisarticle.cls misisarticle.cls
+          mkdir -p build
+          tectonic -o build example.tex
+
+      - name: Upload article PDF
+        if: always() && steps.fonts.outcome == 'success' && hashFiles('build/article.pdf') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/article.pdf
+          archive: false
+
+      - name: Upload example PDF
+        if: always() && steps.fonts.outcome == 'success' && hashFiles('example/build/example.pdf') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: example/build/example.pdf
+          archive: false
