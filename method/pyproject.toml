@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vlm-guided-correction"
 version = "0.1.0"
-description = "Direct-CFG: local trajectory tools for VLM-guided correction of diffusion generation."
+description = "Direct-CFG: masked guidance and regional regeneration for Qwen-Image."
 requires-python = ">=3.11"
 dependencies = [
     "torch>=2.6", "numpy", "pillow", "pydantic>=2,<3", "requests",
