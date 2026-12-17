@@ -1,6 +1,7 @@
 % !TEX program = xelatex
 \documentclass{misisarticle}
 \usepackage{float}
+\usepackage{color}
 \addto\captionsrussian{\renewcommand{\refname}{ЛИТЕРАТУРА}}
 % Критерий итоговой проверки сборника: отдельная арабская нумерация.
 \renewcommand{\thetable}{\arabic{table}}
@@ -40,20 +41,31 @@
 
 Пусть \(c\) обозначает запрос, а \(s\) задаёт начальный шум. Для каждой пары \((c,s)\) строятся базовое изображение \(I_0\) без инспектора и изображение \(I_1\) с инспектором. Генератор, разрешение, исходный текст и расписание основных шагов в паре одинаковы. Сравнение проводится между двумя готовыми изображениями, а не между промежуточным кадром и итогом генерации.
 
-На рис.~\ref{fig:mirror} показан пример для запроса «Серый кот сидит перед зеркалом спиной к зрителю. В зеркале видна его морда». Без вмешательства кот смотрит на зрителя, и отражение не согласуется с его позой. После локальной перерисовки кот повёрнут к зеркалу, а зритель видит его со спины.
+На рис.~\ref{fig:mirror} показан пример для запроса «Серый кот сидит перед зеркалом спиной к зрителю. В зеркале видна его морда». Без вмешательства кот смотрит на зрителя. На этом кадре детектор OWLv2 по запросу «a photo of a cat» выделил и кота, и его отражение. Сами рамки не показывают, согласуется ли поза кота с отражением.
 
 \begin{figure}[H]
 \centering
 \footnotesize
 \begin{tabular}{@{}cc@{}}
-\includegraphics[width=.425\linewidth]{figures/cat1.pdf} &
-\includegraphics[width=.425\linewidth]{figures/cat6.pdf}\\
-а) Промежуточный вид & б) Перерисовка области\\[3pt]
 \includegraphics[width=.425\linewidth]{figures/cat4.pdf} &
+% OWLv2 boxes from method/detect_mirror.py, in pixels from the bottom left.
+\resizebox{.425\linewidth}{!}{%
+\setlength{\unitlength}{1bp}%
+\begin{picture}(657,628)
+\put(0,0){\includegraphics{figures/cat4.pdf}}
+\linethickness{6bp}
+\color[rgb]{0.1,0.92,0.95}
+\put(37,0){\framebox(491,495){}}
+\put(420,283){\framebox(236,345){}}
+\put(40,427){\scalebox{5.5}{\colorbox{black}{\color{white}\bfseries 0,734}}}
+\put(423,560){\scalebox{5.5}{\colorbox{black}{\color{white}\bfseries 0,673}}}
+\end{picture}}\\
+а) Без вмешательства & б) Детекция OWLv2\\[3pt]
+\includegraphics[width=.425\linewidth]{figures/cat6.pdf} &
 \includegraphics[width=.425\linewidth]{figures/cat7.pdf}\\
-в) Без вмешательства & г) После коррекции
+в) Перерисовка области & г) После коррекции
 \end{tabular}
-\caption{Коррекция позы кота в ходе генерации. Красная рамка на кадре б) обозначает одну из областей перерисовки.}
+\caption{Кот перед зеркалом. На кадре б) показаны результаты отдельного запуска OWLv2 на исходном изображении \(I_0\) (а). Красная рамка на кадре в) обозначает область перерисовки, выбранную инспектором.}
 \label{fig:mirror}
 \end{figure}
 
