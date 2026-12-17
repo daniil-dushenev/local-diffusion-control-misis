@@ -1,4 +1,4 @@
-"""Reproduce the two OWLv2 boxes in Fig. 1b from the unmodified baseline."""
+"""Reproduce the two OWLv2 boxes in Fig. 2b from the unmodified baseline."""
 from pathlib import Path
 import subprocess
 import tempfile
