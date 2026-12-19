@@ -1,0 +1,29 @@
+% Rebuild from the repository root: tectonic -o figures figures/inspection-loop.tex
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{20354B}
+\definecolor{teal}{HTML}{10675F}
+\begin{document}
+\begin{tikzpicture}[
+  x=1pt, y=1pt, font=\fontsize{8.8}{10.3}\selectfont,
+  block/.style={draw=ink,line width=.65pt,rounded corners=3pt,
+    align=center,inner sep=0pt,minimum height=30pt,text=ink},
+  flow/.style={draw=ink,line width=.85pt,-{Stealth[length=4pt,width=4pt]},rounded corners=8pt},
+  note/.style={align=center,inner sep=0pt,text=teal,font=\fontsize{8.3}{9.5}\selectfont}
+]
+\node[block,minimum width=54pt] (in) at (-95,0) {Текстовый\\запрос};
+\node[block,minimum width=92pt,fill=ink!7] (gen) at (0,0) {\textbf{Генератор}\\Шаги диффузии};
+\node[block,minimum width=54pt] (out) at (95,0) {Готовое\\изображение};
+\node[block,minimum width=124pt,draw=teal,fill=teal!6,text=teal] (ins) at (0,-66)
+  {\textbf{Инспектор}\\Человек или модель};
+\draw[flow] (in) -- (gen);
+\draw[flow] (gen) -- (out);
+\draw[flow,draw=teal] (27,-15) -- (27,-34) -- (100,-34) |- (ins.east);
+\draw[flow,draw=teal] (ins.west) -| (-100,-34) -- (-27,-34) -- (-27,-15);
+\node[note] at (64,-24.5) {Кадр и запрос};
+\node[note] at (-65,-24.5) {Решение};
+\node[note] at (0,-42) {Локальная правка или продолжение без изменений};
+\end{tikzpicture}
+\end{document}
